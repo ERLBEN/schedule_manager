@@ -2,9 +2,7 @@
   "name": "schedule-manager",
   "version": "1.0.0",
   "private": true,
-  "description": "Student Schedule Manager using Vercel Functions and Supabase",
-  "dependencies": {
-    "@supabase/supabase-js": "^2.57.4",
-    "formidable": "^3.5.4"
-  }
+  "scripts": {"dev": "vercel dev"},
+  "dependencies": {"@supabase/supabase-js": "^2.49.1"},
+  "devDependencies": {"vercel": "^41.1.4"}
 }
