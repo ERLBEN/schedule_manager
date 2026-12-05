@@ -1,70 +1,159 @@
-# Student Schedule Manager — Vercel Backend
+# Schedule Manager
 
-This project uses:
-- Static frontend: HTML, CSS and browser JavaScript in `public/`
-- Backend: Vercel Serverless Functions in `api/`
-- Database and authentication: Supabase
-- File storage: Supabase Storage
+A web-based **Student Schedule Management System** designed to help students organize, manage, and review their weekly class schedules in one place.
 
-## 1. Create/configure Supabase
-1. Create a Supabase project.
-2. Open **SQL Editor** and run `supabase/schema.sql`.
-3. In **Storage**, create a **private** bucket named `schedule-uploads`.
-4. Run `supabase/storage-policies.sql` in SQL Editor.
-5. In **Project Settings → API**, copy the Project URL and anon/public key.
+Built with HTML, CSS, JavaScript, Vercel Serverless Functions, and Supabase.
 
-Do not use the `service_role` key in frontend code or Vercel environment variables for this project.
+## Overview
 
-## 2. Configure the frontend
-Open `public/config.js` and replace the two placeholder strings with your Supabase Project URL and anon/public key. The anon key is designed for browser use; access is restricted by Supabase Auth and Row Level Security.
+Schedule Manager provides a simple and organized way for students to manage their academic schedules. Users can create accounts, add class information, edit existing schedules, remove unwanted entries, and submit schedule requests through a two-step form.
 
-## 3. Deploy to Vercel
-1. Push this project to GitHub.
-2. In Vercel, choose **Add New → Project** and import the GitHub repository.
-3. Framework Preset: **Other**.
-4. Build Command: leave blank.
-5. Output Directory: `public`.
-6. Install Command: `npm install`.
-7. Open **Project Settings → Environment Variables** and add `SUPABASE_URL` and `SUPABASE_ANON_KEY` using the same project URL and anon/public key. Apply them to Production, Preview and Development as needed.
-8. Deploy.
+The system uses a serverless backend hosted on Vercel and Supabase for authentication, database management, and file storage.
 
-Vercel automatically exposes files in `api/` as serverless endpoints. No Express server or `npm start` command is needed.
+## Features
 
-## 4. Test
-1. Open the deployed Vercel URL.
-2. Register using an email and password.
-3. Sign in and add a class schedule.
-4. Edit and delete a class.
-5. Open `/request`, complete the two-step request, and optionally upload a PNG, JPG, or PDF (max 2 MB).
-6. Open browser DevTools → Network. Check requests to `/api/schedules` and `/api/uploads`.
+- **User Authentication** – Register and sign in using email and password.
+- **Schedule Management** – Add, view, edit, and delete class schedules.
+- **Schedule Search** – Search schedules by subject or instructor.
+- **Day Filtering** – Filter class schedules by day of the week.
+- **Schedule Request Form** – Submit class information through a two-step form with review before submission.
+- **File Attachment** – Upload optional PNG, JPG, or PDF attachments.
+- **Database Integration** – Store schedule information securely using Supabase PostgreSQL.
+- **Serverless Backend** – Process API requests using Vercel Serverless Functions.
+- **Responsive Interface** – Access the website through desktop and mobile browsers.
 
-## API routes
-| Method | Endpoint | Purpose |
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| HTML5 | Website structure |
+| CSS3 | Styling and responsive layout |
+| JavaScript | Frontend functionality |
+| Vercel | Hosting and serverless backend |
+| Supabase | Authentication and database |
+| PostgreSQL | Schedule data storage |
+| Supabase Storage | File attachment storage |
+| GitHub | Source code management |
+
+## Project Structure
+
+```text
+schedule_manager/
+├── api/
+│   ├── _utils.js
+│   ├── health.js
+│   ├── schedules.js
+│   └── uploads.js
+├── public/
+│   ├── index.html
+│   ├── request.html
+│   ├── styles.css
+│   ├── app.js
+│   ├── request.js
+│   └── config.js
+├── supabase/
+│   ├── schema.sql
+│   └── storage-policies.sql
+├── .gitignore
+├── .env.example
+├── package.json
+├── vercel.json
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- GitHub account
+- Vercel account
+- Supabase account
+- Node.js and npm
+- Visual Studio Code (recommended)
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone YOUR_GITHUB_REPOSITORY_URL
+   ```
+
+2. Navigate to the project directory:
+
+   ```bash
+   cd schedule_manager
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+### Supabase Configuration
+
+1. Create a new project in Supabase.
+2. Open the SQL Editor.
+3. Run the SQL script located in `supabase/schema.sql`.
+4. Create a private Storage bucket named `schedule-uploads`.
+5. Configure the storage policies using `supabase/storage-policies.sql`.
+6. Copy your Supabase Project URL and anon/public key from the API settings.
+
+### Configure the Application
+
+Open `public/config.js` and replace the placeholder values with your Supabase credentials.
+
+```javascript
+window.SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+window.SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_PUBLIC_KEY";
+```
+
+**Security Reminder:** Never expose your Supabase `service_role` key in frontend code or commit private credentials to GitHub.
+
+## Deployment
+
+This project is designed to be deployed through Vercel.
+
+1. Push the project to GitHub.
+2. Open the Vercel Dashboard.
+3. Import your GitHub repository.
+4. Select **Other** as the Framework Preset.
+5. Set the Output Directory to `public`.
+6. Add the required Supabase environment variables.
+7. Deploy the project.
+
+Vercel automatically deploys the functions inside the `api/` directory as serverless API endpoints.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | Health check |
-| GET | `/api/schedules` | List the signed-in user's schedules |
+| GET | `/api/health` | Check backend status |
+| GET | `/api/schedules` | Retrieve user schedules |
 | POST | `/api/schedules` | Create a schedule |
 | PATCH | `/api/schedules?id=UUID` | Update a schedule |
 | DELETE | `/api/schedules?id=UUID` | Delete a schedule |
-| POST | `/api/uploads` | Upload a file to private Supabase Storage |
+| POST | `/api/uploads` | Upload an attachment |
 
-## Security and lab notes
-- API write/read access requires a valid Supabase access token in `Authorization: Bearer ...`.
-- The function verifies the token with Supabase Auth.
-- Supabase Row Level Security ensures users can only access their own schedule rows.
-- Server-side validation checks required fields, maximum lengths, day/type values and time order.
-- User-entered text is rendered with `textContent`, not injected as HTML.
-- Upload endpoint restricts MIME type and size, and creates a UUID filename under the user's own folder.
-- The two pages are `/` and `/request`; both use the same stylesheet and navigation pattern.
-- The two-step request carries form data in `sessionStorage`, then submits to the backend.
+## Security
 
-## Local testing
-Install Vercel CLI and run:
-```powershell
-npm install
-npx vercel dev
-```
-The first run may ask you to link the project. Then open the local URL printed by Vercel CLI.
+- Authentication through Supabase Auth.
+- User-specific database access using Row Level Security (RLS).
+- Server-side request validation.
+- Authorization checks for protected API endpoints.
+- File type and file size restrictions.
+- Private file storage.
+- Protection of sensitive service credentials.
+
+## Purpose
+
+Schedule Manager aims to provide students with a convenient and accessible tool for organizing their academic schedules and managing class information efficiently.
+
+---
+
+**Developed as a Web Application Development project.**
+
 
 ## Environment variables
 The current implementation uses `public/config.js` for the Supabase anon/public key so the browser can initialize Supabase Auth. This is not a secret key. Never publish a `service_role` key. If you later move authentication initialization server-side, use Vercel Project Settings → Environment Variables for server-only values.
